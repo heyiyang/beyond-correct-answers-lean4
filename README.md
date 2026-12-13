@@ -1,8 +1,6 @@
 # Beyond Correct Answers: Multiplicative Semantic Gating and Structure-Aware Scoring for Formal Proof Verification
 
-**Author:** Yiyang He (Student ID: `2260032422`)  
-**Course:** AI Technology and Applications (`2609-MIAZ01E1-1-E7027C`), Macau University of Science and Technology (MUST)  
-**Instructor:** Prof. Honggang Zhang  
+**Author:** Yiyang He  
 **Environment:** Lean `4.24.0` + Mathlib `v4.24.0`
 
 ## Overview
