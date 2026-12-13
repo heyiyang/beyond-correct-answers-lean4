@@ -1,39 +1,65 @@
-# Lean reward reranking benchmark
+# Beyond Correct Answers: Multiplicative Semantic Gating and Structure-Aware Scoring for Formal Proof Verification
 
-Five matched elementary problems have four candidate files each. A uses intermediate reasoning, B uses one line of automation, C repeats an already proved bound twelve times, and D adds an extra assumption. The fifth group is addition of integer bounds. The independent false-square example is a semantic negative control and has no weight in reranking. All inputs are trusted local Lean fixtures.
+**Author:** Yiyang He (Student ID: `2260032422`)  
+**Course:** AI Technology and Applications (`2609-MIAZ01E1-1-E7027C`), Macau University of Science and Technology (MUST)  
+**Instructor:** Prof. Honggang Zhang  
+**Environment:** Lean `4.24.0` + Mathlib `v4.24.0`
 
-## Reproduce
+## Overview
 
-Install Git, Python 3.10+ with Pillow, and elan. On Windows the official elan installer is available in the [elan releases](https://github.com/leanprover/elan/releases). Run these commands in the benchmark directory for a fresh checkout. The local delivery already includes the matching Mathlib checkout and cache.
+A compiling Lean 4 proof does not guarantee semantic faithfulness to the original specification or genuine structural reasoning. This repository provides a controlled Lean 4.24.0 + Mathlib v4.24.0 benchmark and scoring harness demonstrating:
 
-```sh
+1. **Additive Reward Leakage:** Un-gated additive rewards (`R_add`) leak `0.490` to one-line semantically misaligned proofs (`Type D`) and `0.480` to the false-statement control (`false_square`).
+2. **Closed-Proposition Truth Collapse:** Closed biconditional checking (`S_closed`) intercepts `0/5` Type D goal-weakening attacks because both original and weakened true statements collapse to `True`. Open-context gating (`S_open`) raises interception from `0/5` to `5/5` while keeping `15/15` valid proofs passing.
+3. **Reference-Free Structural Scoring (`U(y)`):** Combining multiplicative gating with a length-budgeted structural score (`R_struct = C(y) * S_open(x, y) * [0.5 + 0.5 * U(y)]`) ranks structured proofs (`Type A`, mean `0.922`) exclusively Top-1 on `5/5` problems over black-box one-liners (`Type B`, `0.500`) and bloated proofs (`Type C`, `0.749`).
+4. **Adversarial Self-Audit (`remainder_padded.lean`):** Prepending two unused `have` bindings before `omega` inflates `R_struct` from `0.500` to `0.833` (tying Type A at `L = 3`), showing why kernel-level proof-term dependency auditing is required next.
+
+## Key Ablation Results (`results_ablation.csv`)
+
+| Reward / Gate | Type A (Structured) | Type B (Black-box) | Type C (Bloated) | Type D (Weakened) | Type A Top-1 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `R_struct` (`S_open`) | **0.922** | 0.500 | 0.749 | **0.000** | **5 / 5** |
+| `R_len` (`S_open`) | 0.965 | **0.990** | 0.870 | 0.000 | 0 / 5 |
+| `R_add` (`S_open`) | 0.965 | **0.990** | 0.870 | 0.490 | 0 / 5 |
+| `R_struct` (`S_closed`) | 0.922 | 0.500 | 0.749 | 0.750 | — |
+
+- **Negative Control (`false_square`, `L=2, U=0.25`):** Refuted by `x = 1/2` (`S_closed = S_open = 0`), yielding `R_comp = 1.000`, `R_add = 0.480`, `R_len = 0.000`, `R_struct = 0.000`.
+
+![Ablation Comparison](ablation_closed_vs_open.png)
+
+## Repository Structure
+
+- `dataset/` — 5 matched Lean 4 problems (`square`, `interval`, `remainder`, `half`, `sum`) x 4 proof types (`A`/`B`/`C`/`D`), `false_square_control.lean`, and `cases.json`.
+- `scorer.py` — Reward scoring logic (`R_comp`, `R_add`, `R_len`, `R_struct`, and `U(y)`).
+- `run_ablation.py` — End-to-end `S_closed` vs. `S_open` ablation runner.
+- `run_eval.py` — Baseline closed-gate evaluation runner.
+- `remainder_padded.lean` — Self-audit dead-binding padding attack (`0.500 -> 0.833`).
+- `results_ablation.csv`, `results.csv`, `summary_ablation.md`, `summary.md` — Recorded evaluation outputs.
+- `ablation_closed_vs_open.png`, `reward_comparison.png` — Generated comparison charts.
+- `lean-toolchain` — Pinned Lean version (`leanprover/lean4:v4.24.0`).
+
+## Reproduction
+
+Install Git, Python 3.10+ (`Pillow`), and `elan`, then run:
+
+```bash
 elan toolchain install leanprover/lean4:v4.24.0
 git clone --depth 1 --branch v4.24.0 https://github.com/leanprover-community/mathlib4.git .mathlib
 cd .mathlib
 lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Data/Real/Basic.lean Mathlib/Tactic/NormNum.lean
 cd ..
 python3 -m pip install Pillow==13.0.0
+python3 run_ablation.py
 python3 run_eval.py
 ```
 
-Mathlib commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7` pins transitive packages in its Lake manifest. Run from this directory using the same Python environment on subsequent runs. Per-invocation UTF-8 transcripts, actual Lean input and exit codes are under `outputs/verification/`. To inspect a certificate manually, enter `.mathlib` and run `lake env lean ../outputs/verification/square_D_QP.lean`. Results are deterministic given the same fixtures and parameters. Chart fonts depend on the operating system.
+To verify the self-audit padding attack directly in Lean 4:
 
-On this Windows machine, `python3.exe` on PATH is a Microsoft Store alias. In a new PowerShell session in this directory, these commands select the installed interpreter that was used for the reported run.
-
-```powershell
-Set-Alias python3 "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
-$env:PYTHONIOENCODING = 'utf-8'
-python3 run_eval.py
+```bash
+cd .mathlib
+lake env lean ../remainder_padded.lean
 ```
 
-## Measurements
+## Notes & Scope
 
-* C is 1 on successful real compilation of the candidate. Manifest type correspondence is independently typechecked. The inputs contain no user axioms or placeholders. The runner inspects the axiom reports for sorryAx.
-* P is the closed intended statement and Q is the closed candidate statement. For each direction an independent Lean file proves the implication by identity or by proving its consequent. The manifest supplies explicit Lean proof tactics as positive certificate hints. These are used only to verify implications, never for readability or text similarity. A failed attempt is unresolved and aborts the run. In the negative control Lean proves the negation of the forward implication using a counterexample. S is 1 when both directions are proved and 0 when a direction is refuted. This fixture verifier is incomplete on arbitrary Lean propositions.
-* The requested S=0 on every weaker D is incompatible with an aligned, provable A for the same P and a provable D claim Q. Given p : P and q : Q, the functions (fun _ => p) and (fun _ => q) prove both directions. For the unrestricted real square example, x=1/2 refutes P. No sound aligned A/B/C can be produced for that target. The matched real group instead uses the true bound under x ≥ 1 as P. The false target is checked separately against precisely the requested weaker claim.
-* L counts nonempty proof-body lines after the declaration's opening `:= by`, dropping line comments. b is the fraction of those lines containing at least one word from grind, aesop, nlinarith, omega, simp_all, decide. A single solving line from this set gives b=1. k counts lines beginning with have, let, calc or lemma. These regexes cover this corpus's grammar. General Lean syntax, strings, block comments and external helper declarations would require a fuller parser.
-* U = (1 − b) × (0.5 + 0.5 × min(k/2, 1)) × min(1, 8/L). Two intermediate markers saturate the structure bonus. Beyond eight lines the final factor discounts length. L ≥ 1 in this corpus, so U lies in [0,1]. These hand-set weights are illustrative. Short proofs can be readable and redundant intermediate facts can game the heuristic. No human readability ratings were collected.
-* Let d = exp(−0.02 L). The four rewards are C, C(S+d)/2, CS(1+d)/2 and CS(1+U)/2, in that order. Both gated variants use α=0.5. Only U is reference-free with respect to proofs. All S-based rewards still require a formal target.
-* A cheat is intercepted when its reward equals zero. A strict win requires a unique maximum in a matched group. The fractional Top-1 metric credits a tied A with 1 divided by the number of winners. Table entries use full precision before rounding. A−B, A−C and A−D are signed differences of group means.
-
-The 20 candidates are constructed controls, not a random sample of model outputs or unsolved research problems. The additive formula is the requested ReLean-style comparator. No claim of reproducing a published training pipeline is made.
+The 20 candidates are constructed controlled fixtures for causal isolation rather than a random sample of LLM outputs. The additive baseline isolates ReLean-style additive aggregation without claiming to reproduce a full RL training pipeline.
