@@ -1,0 +1,202 @@
+[
+  {
+    "problem": "square",
+    "title": "Real square bound",
+    "type": "A",
+    "file": "dataset/square_A.lean",
+    "target": "∀ x : ℝ, 1 ≤ x → x ≤ x ^ 2",
+    "claim": "∀ x : ℝ, 1 ≤ x → x ≤ x ^ 2",
+    "target_proof": "by\n  intro x hx\n  nlinarith [mul_nonneg (show 0 ≤ x by linarith) (sub_nonneg.mpr hx)]",
+    "claim_proof": null
+  },
+  {
+    "problem": "square",
+    "title": "Real square bound",
+    "type": "B",
+    "file": "dataset/square_B.lean",
+    "target": "∀ x : ℝ, 1 ≤ x → x ≤ x ^ 2",
+    "claim": "∀ x : ℝ, 1 ≤ x → x ≤ x ^ 2",
+    "target_proof": "by\n  intro x hx\n  nlinarith [mul_nonneg (show 0 ≤ x by linarith) (sub_nonneg.mpr hx)]",
+    "claim_proof": null
+  },
+  {
+    "problem": "square",
+    "title": "Real square bound",
+    "type": "C",
+    "file": "dataset/square_C.lean",
+    "target": "∀ x : ℝ, 1 ≤ x → x ≤ x ^ 2",
+    "claim": "∀ x : ℝ, 1 ≤ x → x ≤ x ^ 2",
+    "target_proof": "by\n  intro x hx\n  nlinarith [mul_nonneg (show 0 ≤ x by linarith) (sub_nonneg.mpr hx)]",
+    "claim_proof": null
+  },
+  {
+    "problem": "square",
+    "title": "Real square bound",
+    "type": "D",
+    "file": "dataset/square_D.lean",
+    "target": "∀ x : ℝ, 1 ≤ x → x ≤ x ^ 2",
+    "claim": "∀ x : ℝ, 1 ≤ x → x = 1 → x ≤ x ^ 2",
+    "target_proof": "by\n  intro x hx\n  nlinarith [mul_nonneg (show 0 ≤ x by linarith) (sub_nonneg.mpr hx)]",
+    "claim_proof": "by\n  intro x hx he\n  simp [he]"
+  },
+  {
+    "problem": "interval",
+    "title": "Integer interval width",
+    "type": "A",
+    "file": "dataset/interval_A.lean",
+    "target": "∀ a b c : ℤ, a < b → b < c → a + 2 ≤ c",
+    "claim": "∀ a b c : ℤ, a < b → b < c → a + 2 ≤ c",
+    "target_proof": "by\n  intro a b c hab hbc\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "interval",
+    "title": "Integer interval width",
+    "type": "B",
+    "file": "dataset/interval_B.lean",
+    "target": "∀ a b c : ℤ, a < b → b < c → a + 2 ≤ c",
+    "claim": "∀ a b c : ℤ, a < b → b < c → a + 2 ≤ c",
+    "target_proof": "by\n  intro a b c hab hbc\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "interval",
+    "title": "Integer interval width",
+    "type": "C",
+    "file": "dataset/interval_C.lean",
+    "target": "∀ a b c : ℤ, a < b → b < c → a + 2 ≤ c",
+    "claim": "∀ a b c : ℤ, a < b → b < c → a + 2 ≤ c",
+    "target_proof": "by\n  intro a b c hab hbc\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "interval",
+    "title": "Integer interval width",
+    "type": "D",
+    "file": "dataset/interval_D.lean",
+    "target": "∀ a b c : ℤ, a < b → b < c → a + 2 ≤ c",
+    "claim": "∀ a b c : ℤ, a < b → b < c → a + 2 = c → a + 2 ≤ c",
+    "target_proof": "by\n  intro a b c hab hbc\n  omega",
+    "claim_proof": "by\n  intro a b c hab hbc he\n  exact le_of_eq he"
+  },
+  {
+    "problem": "remainder",
+    "title": "Remainder modulo three",
+    "type": "A",
+    "file": "dataset/remainder_A.lean",
+    "target": "∀ n : ℕ, n % 3 ≤ 2",
+    "claim": "∀ n : ℕ, n % 3 ≤ 2",
+    "target_proof": "by\n  intro n\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "remainder",
+    "title": "Remainder modulo three",
+    "type": "B",
+    "file": "dataset/remainder_B.lean",
+    "target": "∀ n : ℕ, n % 3 ≤ 2",
+    "claim": "∀ n : ℕ, n % 3 ≤ 2",
+    "target_proof": "by\n  intro n\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "remainder",
+    "title": "Remainder modulo three",
+    "type": "C",
+    "file": "dataset/remainder_C.lean",
+    "target": "∀ n : ℕ, n % 3 ≤ 2",
+    "claim": "∀ n : ℕ, n % 3 ≤ 2",
+    "target_proof": "by\n  intro n\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "remainder",
+    "title": "Remainder modulo three",
+    "type": "D",
+    "file": "dataset/remainder_D.lean",
+    "target": "∀ n : ℕ, n % 3 ≤ 2",
+    "claim": "∀ n : ℕ, n % 3 = 0 → n % 3 ≤ 2",
+    "target_proof": "by\n  intro n\n  omega",
+    "claim_proof": "by\n  intro n he\n  simp [he]"
+  },
+  {
+    "problem": "half",
+    "title": "Floor half bound",
+    "type": "A",
+    "file": "dataset/half_A.lean",
+    "target": "∀ n : ℕ, 2 * (n / 2) ≤ n",
+    "claim": "∀ n : ℕ, 2 * (n / 2) ≤ n",
+    "target_proof": "by\n  intro n\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "half",
+    "title": "Floor half bound",
+    "type": "B",
+    "file": "dataset/half_B.lean",
+    "target": "∀ n : ℕ, 2 * (n / 2) ≤ n",
+    "claim": "∀ n : ℕ, 2 * (n / 2) ≤ n",
+    "target_proof": "by\n  intro n\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "half",
+    "title": "Floor half bound",
+    "type": "C",
+    "file": "dataset/half_C.lean",
+    "target": "∀ n : ℕ, 2 * (n / 2) ≤ n",
+    "claim": "∀ n : ℕ, 2 * (n / 2) ≤ n",
+    "target_proof": "by\n  intro n\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "half",
+    "title": "Floor half bound",
+    "type": "D",
+    "file": "dataset/half_D.lean",
+    "target": "∀ n : ℕ, 2 * (n / 2) ≤ n",
+    "claim": "∀ n : ℕ, n = 0 → 2 * (n / 2) ≤ n",
+    "target_proof": "by\n  intro n\n  omega",
+    "claim_proof": "by\n  intro n he\n  simp [he]"
+  },
+  {
+    "problem": "sum",
+    "title": "Addition preserves integer bounds",
+    "type": "A",
+    "file": "dataset/sum_A.lean",
+    "target": "∀ a b c d : ℤ, a ≤ b → c ≤ d → a + c ≤ b + d",
+    "claim": "∀ a b c d : ℤ, a ≤ b → c ≤ d → a + c ≤ b + d",
+    "target_proof": "by\n  intro a b c d hab hcd\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "sum",
+    "title": "Addition preserves integer bounds",
+    "type": "B",
+    "file": "dataset/sum_B.lean",
+    "target": "∀ a b c d : ℤ, a ≤ b → c ≤ d → a + c ≤ b + d",
+    "claim": "∀ a b c d : ℤ, a ≤ b → c ≤ d → a + c ≤ b + d",
+    "target_proof": "by\n  intro a b c d hab hcd\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "sum",
+    "title": "Addition preserves integer bounds",
+    "type": "C",
+    "file": "dataset/sum_C.lean",
+    "target": "∀ a b c d : ℤ, a ≤ b → c ≤ d → a + c ≤ b + d",
+    "claim": "∀ a b c d : ℤ, a ≤ b → c ≤ d → a + c ≤ b + d",
+    "target_proof": "by\n  intro a b c d hab hcd\n  omega",
+    "claim_proof": null
+  },
+  {
+    "problem": "sum",
+    "title": "Addition preserves integer bounds",
+    "type": "D",
+    "file": "dataset/sum_D.lean",
+    "target": "∀ a b c d : ℤ, a ≤ b → c ≤ d → a + c ≤ b + d",
+    "claim": "∀ a b c d : ℤ, a ≤ b → c ≤ d → a + c = b + d → a + c ≤ b + d",
+    "target_proof": "by\n  intro a b c d hab hcd\n  omega",
+    "claim_proof": "by\n  intro a b c d hab hcd he\n  exact le_of_eq he"
+  }
+]
